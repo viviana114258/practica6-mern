@@ -1,0 +1,33 @@
+name: practica6-mern
+
+services:
+  mongo:
+    image: mongo:4.4
+    container_name: p6-mern-mongo
+    restart: unless-stopped
+    volumes:
+      - mern-data:/data/db
+
+  backend:
+    build: .
+    image: p6-mern-backend
+    container_name: p6-mern-backend
+    restart: unless-stopped
+    environment:
+      MONGO_URI: mongodb://mongo:27017/mern
+      PORT: 3000
+    depends_on:
+      - mongo
+
+  frontend:
+    build: ./client
+    image: p6-mern-frontend
+    container_name: p6-mern-frontend
+    restart: unless-stopped
+    ports:
+      - "8092:80"
+    depends_on:
+      - backend
+
+volumes:
+  mern-data:
