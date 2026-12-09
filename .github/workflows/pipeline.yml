@@ -12,7 +12,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Revisar backend y compilar frontend (Node en Docker)
         run: |
-          docker run --rm -v "/mnt/d/practica 3":/app -w /app -e HOST_UID="1000" -e HOST_GID="1000"             node:20-alpine             sh -c "npm ci --omit=dev && node --check app.js && cd client && npm ci && npm run build; rc=$?; chown -R $HOST_UID:$HOST_GID /app; exit $rc"
+          docker run --rm -v "$PWD":/app -w /app -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+            node:20-alpine \
+            sh -c 'npm ci --omit=dev && node --check app.js && cd client && npm ci && npm run build; rc=$?; chown -R "$HOST_UID:$HOST_GID" /app; exit $rc'
 
   build:
     runs-on: self-hosted
@@ -31,36 +33,7 @@ jobs:
         run: docker compose up -d --build
       - name: Verificar que la aplicacion responde
         run: |
-          for i in 1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30; do
+          for i in $(seq 1 30); do
             if curl -sf http://localhost:8092/api/v1/people >/dev/null; then echo "Aplicacion OK"; docker compose ps; exit 0; fi
             sleep 5
           done
